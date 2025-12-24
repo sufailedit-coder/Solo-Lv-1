@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SYSTEM – BODY ANALYSIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- MediaPipe -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:monospace}
+body{background:black;color:#9ffcff;overflow:hidden}
+video,canvas{
+  position:fixed;inset:0;width:100%;height:100%;object-fit:cover
+}
+canvas{pointer-events:none}
+
+#hud{
+  position:fixed;top:10px;left:10px;right:10px;
+  display:flex;justify-content:space-between;z-index:10
+}
+.panel{
+  background:rgba(0,0,0,.5);
+  border:1px solid rgba(0,255,255,.4);
+  padding:10px;min-width:120px;
+  box-shadow:0 0 20px rgba(0,255,255,.2)
+}
+.big{font-size:36px;text-align:center;text-shadow:0 0 20px cyan}
+.small{font-size:12px;opacity:.7;text-align:center}
+
+#rankScreen{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.9);
+  display:none;align-items:center;justify-content:center;
+  z-index:20;
+}
+#rankScreen div{
+  font-size:80px;color:cyan;
+  text-shadow:0 0 50px cyan;
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse{50%{transform:scale(1.1)}}
+</style>
+</head>
+
+<body>
+
+<video id="video" autoplay muted playsinline></video>
+<canvas id="canvas"></canvas>
+
+<div id="hud">
+  <div class="panel">
+    SQUATS
+    <div id="squatCount" class="big">0</div>
+    <div class="small">TARGET 30</div>
+  </div>
+
+  <div class="panel">
+    PLANK
+    <div id="plankTime" class="big">0s</div>
+    <div class="small">AUTO TIMER</div>
+  </div>
+
+  <div class="panel">
+    RANK
+    <div id="rank" class="big">E</div>
+    <div class="small">PROGRESS</div>
+  </div>
+</div>
+
+<div id="rankScreen"><div id="rankText"></div></div>
+
+<script>
+/* ---------------- MEMORY ---------------- */
+let data = JSON.parse(localStorage.getItem("system-data")) || {
+  squats:0,
+  plank:0,
+  rank:0
+};
+const RANKS=["E","D","C","B","A","S"];
+
+/* ---------------- VOICE ---------------- */
+function speak(t){
+  if(!speechSynthesis)return;
+  let v=new SpeechSynthesisUtterance(t);
+  v.rate=.9;v.pitch=.6;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(v);
+}
+
+/* ---------------- UI ---------------- */
+const squatCount=document.getElementById("squatCount");
+const plankTime=document.getElementById("plankTime");
+const rankEl=document.getElementById("rank");
+squatCount.textContent=data.squats;
+plankTime.textContent=data.plank+"s";
+rankEl.textContent=RANKS[data.rank];
+
+/* ---------------- CANVAS ---------------- */
+const video=document.getElementById("video");
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+/* ---------------- HELPERS ---------------- */
+function angle(a,b,c){
+  const ab={x:a.x-b.x,y:a.y-b.y};
+  const cb={x:c.x-b.x,y:c.y-b.y};
+  return Math.acos(
+    (ab.x*cb.x+ab.y*cb.y) /
+    (Math.hypot(ab.x,ab.y)*Math.hypot(cb.x,cb.y))
+  )*180/Math.PI;
+}
+
+/* ---------------- SQUAT LOGIC ---------------- */
+let squatDown=false;
+
+/* ---------------- PLANK LOGIC ---------------- */
+let plankActive=false;
+let plankStart=0;
+
+/* ---------------- RANK CHECK ---------------- */
+function checkRank(){
+  if(data.squats>=30 && data.rank===0){
+    data.rank=1;
+    rankUp();
+  }
+}
+
+/* ---------------- RANK UP ---------------- */
+function rankUp(){
+  rankText.textContent=RANKS[data.rank];
+  rankScreen.style.display="flex";
+  speak("Rank increased.");
+  setTimeout(()=>rankScreen.style.display="none",2500);
+  rankEl.textContent=RANKS[data.rank];
+}
+
+/* ---------------- POSE RESULTS ---------------- */
+function onResults(results){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!results.poseLandmarks)return;
+
+  drawConnectors(ctx,results.poseLandmarks,POSE_CONNECTIONS,{color:"#00ffff",lineWidth:3});
+  drawLandmarks(ctx,results.poseLandmarks,{color:"#00ffcc",radius:4});
+
+  const lm=results.poseLandmarks;
+
+  /* SQUAT: HIP-KNEE-ANKLE */
+  const hip=lm[23];
+  const knee=lm[25];
+  const ankle=lm[27];
+  const kneeAngle=angle(hip,knee,ankle);
+
+  if(kneeAngle<100) squatDown=true;
+  if(kneeAngle>160 && squatDown){
+    data.squats++;
+    squatDown=false;
+    squatCount.textContent=data.squats;
+    speak("Squat");
+    save();
+    checkRank();
+  }
+
+  /* PLANK: BODY STRAIGHT */
+  const shoulder=lm[11];
+  const hip2=lm[23];
+  const ankle2=lm[27];
+  const bodyAngle=Math.abs(angle(shoulder,hip2,ankle2)-180);
+
+  if(bodyAngle<15){
+    if(!plankActive){
+      plankActive=true;
+      plankStart=Date.now();
+      speak("Plank started");
+    }
+    data.plank=Math.floor((Date.now()-plankStart)/1000);
+    plankTime.textContent=data.plank+"s";
+  }else{
+    if(plankActive){
+      plankActive=false;
+      speak("Plank stopped");
+      save();
+    }
+  }
+}
+
+/* ---------------- SAVE ---------------- */
+function save(){
+  localStorage.setItem("system-data",JSON.stringify(data));
+}
+
+/* ---------------- MEDIAPIPE ---------------- */
+const pose=new Pose({
+  locateFile:file=>`https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`
+});
+pose.setOptions({
+  modelComplexity:1,
+  smoothLandmarks:true,
+  minDetectionConfidence:.6,
+  minTrackingConfidence:.6
+});
+pose.onResults(onResults);
+
+/* ---------------- CAMERA ---------------- */
+const camera=new Camera(video,{
+  onFrame:async()=>{
+    canvas.width=video.videoWidth;
+    canvas.height=video.videoHeight;
+    await pose.send({image:video});
+  },
+  width:640,height:480
+});
+camera.start();
+
+/* ---------------- INIT ---------------- */
+setTimeout(()=>speak("System active. Begin training."),1500);
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,118 @@
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: monospace;
+}
+
+body{
+  background: radial-gradient(circle at center,#050b1a,#000);
+  color:#8ffcff;
+  height:100vh;
+  overflow:hidden;
+}
+
+/* BOOT */
+#boot{
+  position:fixed;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  letter-spacing:4px;
+  animation:blink 1.2s infinite;
+}
+@keyframes blink{50%{opacity:.3}}
+
+.hidden{display:none}
+
+/* HUD */
+#hud{
+  display:flex;
+  justify-content:space-between;
+  font-size:12px;
+  opacity:.7;
+}
+
+/* CORE */
+#core{
+  padding:16px;
+  margin-top:30px;
+  text-align:center;
+}
+h1{
+  letter-spacing:6px;
+  margin-bottom:15px;
+}
+#directive{
+  font-size:20px;
+  text-shadow:0 0 15px cyan;
+  margin-bottom:30px;
+}
+
+/* RANK */
+#rankBox{
+  border:1px solid rgba(0,255,255,.3);
+  padding:12px;
+  margin-bottom:25px;
+}
+#rankValue{
+  font-size:32px;
+  text-shadow:0 0 20px cyan;
+}
+#rankBar{
+  height:6px;
+  background:rgba(255,255,255,.1);
+}
+#rankFill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,cyan,#00ffee);
+  transition:width 1.2s;
+}
+#rankExp{
+  font-size:11px;
+  opacity:.7;
+}
+
+/* QUEST */
+#questBox{
+  border:1px solid rgba(0,255,255,.3);
+  padding:16px;
+  margin-bottom:25px;
+}
+#questText{
+  font-size:18px;
+  margin:20px 0;
+}
+
+/* CAMERA */
+#cameraBox{
+  border:1px solid rgba(255,0,0,.3);
+  padding:14px;
+}
+video,canvas{
+  width:100%;
+  max-height:200px;
+  background:black;
+  margin-top:10px;
+}
+#scanResult{
+  font-size:12px;
+  margin-top:10px;
+}
+
+/* BUTTON */
+button{
+  background:transparent;
+  border:1px solid cyan;
+  color:cyan;
+  padding:10px 20px;
+  letter-spacing:3px;
+}
+button:active{transform:scale(.95)}
+
+
+
+
+

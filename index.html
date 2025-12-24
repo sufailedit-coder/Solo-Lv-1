@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SYSTEM – DAILY QUEST</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:monospace}
+body{
+  height:100vh;
+  background:radial-gradient(circle at top,#08121f,#000);
+  color:#9ffcff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+#system{
+  width:90%;
+  max-width:420px;
+  border:1px solid rgba(0,255,255,.3);
+  padding:20px;
+  box-shadow:0 0 40px rgba(0,255,255,.2);
+  background:rgba(0,0,0,.6);
+}
+
+h1{
+  text-align:center;
+  letter-spacing:5px;
+  font-size:18px;
+  margin-bottom:10px;
+  text-shadow:0 0 20px cyan;
+}
+
+#date{
+  text-align:center;
+  font-size:12px;
+  opacity:.7;
+  margin-bottom:15px;
+}
+
+.quest{
+  border:1px solid rgba(0,255,255,.2);
+  padding:10px;
+  margin-bottom:10px;
+  box-shadow:0 0 15px rgba(0,255,255,.15);
+}
+
+.quest span{
+  float:right;
+  color:#00ffcc;
+}
+
+#warning{
+  margin-top:10px;
+  font-size:12px;
+  color:#ff5555;
+  border:1px solid rgba(255,0,0,.4);
+  padding:8px;
+  text-align:center;
+  box-shadow:0 0 20px rgba(255,0,0,.3);
+  animation:pulse 1.2s infinite;
+}
+
+@keyframes pulse{50%{opacity:.5}}
+
+#startBtn{
+  width:100%;
+  margin-top:18px;
+  padding:14px;
+  background:transparent;
+  border:1px solid cyan;
+  color:cyan;
+  letter-spacing:4px;
+  font-size:14px;
+  cursor:pointer;
+  box-shadow:0 0 25px rgba(0,255,255,.3);
+}
+
+#startBtn:active{
+  transform:scale(.96);
+}
+
+#footer{
+  margin-top:12px;
+  text-align:center;
+  font-size:11px;
+  opacity:.6;
+}
+</style>
+</head>
+
+<body>
+
+<div id="system">
+  <h1>DAILY QUEST</h1>
+  <div id="date"></div>
+
+  <div class="quest">Push-ups <span>30</span></div>
+  <div class="quest">Sit-ups <span>30</span></div>
+  <div class="quest">Squats <span>30</span></div>
+  <div class="quest">Plank <span>100 sec</span></div>
+
+  <div id="warning">
+    ⚠ FAILURE TO COMPLETE WILL RESULT IN PENALTY
+  </div>
+
+  <!-- START TRAINING BUTTON -->
+  <button id="startBtn" onclick="startTraining()">
+    START TRAINING
+  </button>
+
+  <div id="footer">
+    SYSTEM DISCIPLINE MODE ACTIVE
+  </div>
+</div>
+
+<script>
+document.getElementById("date").textContent =
+  new Date().toDateString();
+
+function startTraining(){
+  // Open your AI training system file
+  window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>
